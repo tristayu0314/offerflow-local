@@ -1,0 +1,33 @@
+# Local business data and secrets
+data/
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Uploaded/private documents
+private/
+uploads/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build/package output
+dist/
+build/
+*.dmg
+*.exe
+*.msi
