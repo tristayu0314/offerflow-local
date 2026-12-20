@@ -8,6 +8,13 @@ version = "0.1.0"
 description = "Privacy-first local Offer management and deadline tracking."
 requires-python = ">=3.10"
 license = {text = "MIT"}
+dependencies = ["Flask>=3.0,<4"]
+
+[project.scripts]
+offerflow-local = "offerflow.web:main"
 
 [tool.setuptools.packages.find]
 include = ["offerflow*"]
+
+[tool.setuptools.package-data]
+offerflow = ["templates/*.html", "static/*.css", "static/*.js"]
