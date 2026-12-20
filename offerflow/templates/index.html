@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OfferFlow Local</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <div><strong>OfferFlow</strong> <span>Local</span></div>
+  <div class="privacy">● Data stored on this computer</div>
+</header>
+<main>
+  <nav class="steps" aria-label="Workflow">
+    <button class="step active" data-step="upload">01 <b>Upload</b></button>
+    <button class="step" data-step="review">02 <b>Review</b></button>
+    <button class="step" data-step="track">03 <b>Track</b></button>
+  </nav>
+
+  <section id="upload" class="panel active">
+    <p class="eyebrow">01 / UPLOAD</p>
+    <h1>Bring in an Offer</h1>
+    <p class="muted">For this first Local build, paste Offer text. It is processed locally and is not saved.</p>
+    <textarea id="offerText" rows="14" placeholder="Paste Offer text here…"></textarea>
+    <div class="actions"><button id="extractBtn" class="primary">Extract locally →</button></div>
+  </section>
+
+  <section id="review" class="panel">
+    <p class="eyebrow">02 / REVIEW</p>
+    <h1>Check before saving</h1>
+    <p class="muted">Extraction creates candidates only. Nothing enters Track until you confirm this page.</p>
+    <div class="grid">
+      <label>Student name<input id="student_name"></label>
+      <label>University<input id="university"></label>
+      <label>Programme<input id="programme"></label>
+      <label>Accept Offer deadline<input id="accept_deadline" type="date"></label>
+      <label>Deposit deadline<input id="deposit_deadline" type="date"></label>
+      <label class="wide">Notes<textarea id="notes" rows="3"></textarea></label>
+    </div>
+    <div class="actions">
+      <button data-go="upload">← Back</button>
+      <button id="saveBtn" class="primary">Confirm & save →</button>
+    </div>
+  </section>
+
+  <section id="track" class="panel">
+    <p class="eyebrow">03 / TRACK</p>
+    <div class="track-head"><div><h1>Offer tracker</h1><p class="muted">Accept Offer and Deposit are tracked separately.</p></div><button data-go="upload">+ Add Offer</button></div>
+    <div id="reminders"></div>
+    <div id="offers"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
