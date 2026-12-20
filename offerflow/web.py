@@ -5,6 +5,7 @@ from flask import Flask, jsonify, render_template, request
 
 from .db import connect
 from .extraction import extract_candidates
+from .extraction.documents import DocumentParseError, extract_text
 from .offers import create_offer, list_offers, set_final_choice, update_acceptance, update_deposit
 from .reminders import due_reminders
 
@@ -25,6 +26,21 @@ def create_app(database=None) -> Flask:
         try:
             return jsonify(extract_candidates(payload.get("text", "")))
         except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/extract-file")
+    def extract_file():
+        uploaded = request.files.get("file")
+        if uploaded is None or not uploaded.filename:
+            return jsonify({"error": "Choose a PDF, DOCX, or TXT file."}), 400
+        try:
+            content = uploaded.read(15 * 1024 * 1024 + 1)
+            text = extract_text(uploaded.filename, content)
+            candidates = extract_candidates(text)
+            candidates["source_filename"] = uploaded.filename
+            candidates["source_retained"] = False
+            return jsonify(candidates)
+        except (DocumentParseError, ValueError) as exc:
             return jsonify({"error": str(exc)}), 400
 
     @app.get("/api/offers")
