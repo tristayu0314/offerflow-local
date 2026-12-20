@@ -2,6 +2,15 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function go(name){$$('.panel,.step').forEach(x=>x.classList.remove('active'));$('#'+name).classList.add('active');$('[data-step="'+name+'"]').classList.add('active');if(name==='track')loadTrack()}
 $$('[data-step]').forEach(b=>b.onclick=()=>go(b.dataset.step));$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
+const fileInput=$('#offerFile'), dropZone=$('#dropZone');
+$('#chooseFile').onclick=()=>fileInput.click();
+fileInput.onchange=()=>{$('#fileName').textContent=fileInput.files[0]?.name||''};
+['dragenter','dragover'].forEach(e=>dropZone.addEventListener(e,x=>{x.preventDefault();dropZone.classList.add('drag')}));
+['dragleave','drop'].forEach(e=>dropZone.addEventListener(e,x=>{x.preventDefault();dropZone.classList.remove('drag')}));
+dropZone.addEventListener('drop',e=>{if(e.dataTransfer.files.length){fileInput.files=e.dataTransfer.files;$('#fileName').textContent=fileInput.files[0].name}});
+
+function fillReview(d){['student_name','university','programme','accept_deadline','deposit_deadline','notes'].forEach(k=>$('#'+k).value=d[k]||'');go('review')}
+
 $('#extractBtn').onclick=async()=>{
   const text=$('#offerText').value.trim(); if(!text)return alert('Paste Offer text first.');
   const r=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
@@ -15,7 +24,7 @@ $('#saveBtn').onclick=async()=>{
   ['student_name','university','programme','accept_deadline','deposit_deadline','notes'].forEach(k=>payload[k]=$('#'+k).value);
   const r=await fetch('/api/offers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const d=await r.json(); if(!r.ok)return alert(d.error||'Save failed');
-  $('#offerText').value=''; go('track');
+  $('#offerText').value=''; fileInput.value=''; $('#fileName').textContent=''; go('track');
 };
 
 async function patch(id,kind,body){const r=await fetch('/api/offers/'+id+'/'+kind,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const d=await r.json();alert(d.error||'Update failed')}await loadTrack()}
