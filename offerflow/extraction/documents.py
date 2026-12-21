@@ -7,6 +7,8 @@ from pathlib import Path
 from docx import Document
 from pypdf import PdfReader
 
+from .ocr import OCRUnavailable, image_text
+
 MAX_FILE_BYTES = 15 * 1024 * 1024
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", *IMAGE_EXTENSIONS}
@@ -14,6 +16,27 @@ SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", *IMAGE_EXTENSIONS}
 
 class DocumentParseError(ValueError):
     pass
+
+
+def _ocr_pdf(content: bytes) -> str:
+    try:
+        import fitz
+    except ImportError as exc:
+        raise DocumentParseError(
+            "Scanned PDF OCR needs the local OCR extras. Reinstall OfferFlow with OCR support."
+        ) from exc
+
+    parts = []
+    try:
+        doc = fitz.open(stream=content, filetype="pdf")
+        for page in doc:
+            pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+            parts.append(image_text(pix.tobytes("png")))
+    except OCRUnavailable as exc:
+        raise DocumentParseError(str(exc)) from exc
+    except Exception as exc:
+        raise DocumentParseError("Local OCR could not read this scanned PDF.") from exc
+    return "\n".join(parts).strip()
 
 
 def extract_text(filename: str, content: bytes) -> str:
@@ -25,15 +48,17 @@ def extract_text(filename: str, content: bytes) -> str:
     if len(content) > MAX_FILE_BYTES:
         raise DocumentParseError("File is too large. Maximum size is 15 MB.")
 
-    if ext in IMAGE_EXTENSIONS:
-        raise DocumentParseError(
-            "Image accepted, but local OCR is not installed yet. JPG/PNG OCR will be processed on this computer without uploading the image."
-        )
-
     try:
-        if ext == ".pdf":
+        if ext in IMAGE_EXTENSIONS:
+            try:
+                text = image_text(content)
+            except OCRUnavailable as exc:
+                raise DocumentParseError(str(exc)) from exc
+        elif ext == ".pdf":
             reader = PdfReader(BytesIO(content))
-            text = "\n".join((page.extract_text() or "") for page in reader.pages)
+            text = "\n".join((page.extract_text() or "") for page in reader.pages).strip()
+            if not text:
+                text = _ocr_pdf(content)
         elif ext == ".docx":
             doc = Document(BytesIO(content))
             parts = [p.text for p in doc.paragraphs]
@@ -43,14 +68,12 @@ def extract_text(filename: str, content: bytes) -> str:
             text = "\n".join(parts)
         else:
             text = content.decode("utf-8-sig")
+    except DocumentParseError:
+        raise
     except Exception as exc:
         raise DocumentParseError("Could not read this document locally.") from exc
 
     text = text.strip()
     if not text:
-        if ext == ".pdf":
-            raise DocumentParseError(
-                "No selectable text was found in this PDF. It may be scanned; local OCR support is being added."
-            )
-        raise DocumentParseError("No readable text was found in this document.")
+        raise DocumentParseError("No readable text was found after local extraction/OCR.")
     return text
