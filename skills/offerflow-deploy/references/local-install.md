@@ -55,3 +55,29 @@ An external AI provider naturally requires internet for the extraction request. 
 4. macOS launcher/package.
 5. Windows launcher/package.
 6. Native background behavior only if needed.
+
+## Local OCR
+
+JPG/JPEG/PNG and scanned PDFs can be read with optional local OCR. OCR runs on the same computer; OfferFlow does not upload the image for OCR.
+
+Install the Tesseract engine:
+
+### macOS
+
+```bash
+brew install tesseract
+```
+
+### Windows
+
+Install a current Tesseract for Windows and ensure `tesseract.exe` is available on `PATH`.
+
+For scanned-PDF OCR, install OfferFlow with the PDF OCR extra:
+
+```bash
+python -m pip install -e ".[ocr-pdf]"
+```
+
+Image OCR works with the standard OfferFlow Python installation once the Tesseract engine is installed.
+
+English (`eng`) is the default OCR language for Offer documents. Additional Tesseract language packs can be installed locally later without changing OfferFlow's privacy model.
