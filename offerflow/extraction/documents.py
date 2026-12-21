@@ -8,7 +8,8 @@ from docx import Document
 from pypdf import PdfReader
 
 MAX_FILE_BYTES = 15 * 1024 * 1024
-SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt"}
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
+SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", *IMAGE_EXTENSIONS}
 
 
 class DocumentParseError(ValueError):
@@ -18,11 +19,16 @@ class DocumentParseError(ValueError):
 def extract_text(filename: str, content: bytes) -> str:
     ext = Path(filename or "").suffix.lower()
     if ext not in SUPPORTED_EXTENSIONS:
-        raise DocumentParseError("Unsupported file type. Use PDF, DOCX, or TXT.")
+        raise DocumentParseError("Unsupported file type. Use PDF, DOCX, TXT, JPG, JPEG, or PNG.")
     if not content:
         raise DocumentParseError("The uploaded file is empty.")
     if len(content) > MAX_FILE_BYTES:
         raise DocumentParseError("File is too large. Maximum size is 15 MB.")
+
+    if ext in IMAGE_EXTENSIONS:
+        raise DocumentParseError(
+            "Image accepted, but local OCR is not installed yet. JPG/PNG OCR will be processed on this computer without uploading the image."
+        )
 
     try:
         if ext == ".pdf":
@@ -44,7 +50,7 @@ def extract_text(filename: str, content: bytes) -> str:
     if not text:
         if ext == ".pdf":
             raise DocumentParseError(
-                "No selectable text was found in this PDF. It may be a scanned document; OCR is not enabled in this Local build."
+                "No selectable text was found in this PDF. It may be scanned; local OCR support is being added."
             )
         raise DocumentParseError("No readable text was found in this document.")
     return text
